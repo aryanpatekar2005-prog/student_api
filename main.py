@@ -72,6 +72,71 @@ def get_student(student_id:int):
         )
     return student
 
+# @app.put("/students/(student_id}")
+# def update_student(student_id:int,student:Student):
+#     connection=get_db_connection
+#     cursor=connection.cursor()
+
+#     query="""
+#         UPDATE student set name=%s, email=%s, course=%s
+#         WHERE id=%s    
+#     """
+#     values=(
+#         student.name,
+#         student.email,
+#         student.course
+#     )
+#     cursor.execute(query, values)
+
+#     connection.commit()
+#     updated_rows=cursor.rowcount
+#     if updated_rows==0:
+#         raise HTTPException(
+#             status_code=404,
+#             detail="Student Not Found"
+#         )
+#     else:
+#         return {
+#             "message":"Student updated successfully"
+#         }
+        
+# @app.patch("/students/{student_id}")
+# def patch_student(student_id:int, student:Student):
+
+#     if not data:
+#         raise HTTPException(
+#             status_code=400,
+#             detail="No fields provide for update"
+#         )
+
+@app.delete("/students/{student_id}")
+def delete_student(student_id:int):
+
+    connection= get_db_connection()
+    cursor=connection.cursor()
+
+    query="DELETE FROM students WHERE id = %s"
+
+    cursor.execute(query, (student_id,))
+
+    connection.commit()
+
+    deleted_rows=cursor.rowcount
+
+    cursor.close()
+    connection.close()
+
+    if deleted_rows==0:
+        raise HTTPException(
+            status_code=404,
+            detail="Student NOT found"
+        )
+
+    else:
+       return {
+            "message":"Row deleted successfully"
+        }
+
 @app.get("/")
 def home():
     return {"message":"Welcome to FastAPI"}
