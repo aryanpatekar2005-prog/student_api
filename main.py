@@ -72,42 +72,82 @@ def get_student(student_id:int):
         )
     return student
 
-# @app.put("/students/(student_id}")
-# def update_student(student_id:int,student:Student):
-#     connection=get_db_connection
-#     cursor=connection.cursor()
+@app.put("/students/(student_id}")
+def update_student(student_id:int,student:Student):
+    connection=get_db_connection
+    cursor=connection.cursor()
 
-#     query="""
-#         UPDATE student set name=%s, email=%s, course=%s
-#         WHERE id=%s    
-#     """
-#     values=(
-#         student.name,
-#         student.email,
-#         student.course
-#     )
-#     cursor.execute(query, values)
+    query="""
+        UPDATE student set name=%s, email=%s, course=%s
+        WHERE id=%s    
+    """
+    values=(
+        student.name,
+        student.email,
+        student.course
+    )
+    cursor.execute(query, values)
 
-#     connection.commit()
-#     updated_rows=cursor.rowcount
-#     if updated_rows==0:
-#         raise HTTPException(
-#             status_code=404,
-#             detail="Student Not Found"
-#         )
-#     else:
-#         return {
-#             "message":"Student updated successfully"
-#         }
+    connection.commit()
+    updated_rows=cursor.rowcount
+    if updated_rows==0:
+        raise HTTPException(
+            status_code=404,
+            detail="Student Not Found"
+        )
+    else:
+        return {
+            "message":"Student updated successfully"
+        }
         
-# @app.patch("/students/{student_id}")
-# def patch_student(student_id:int, student:Student):
+@app.patch("/students/{student_id}")
+def patch_student(student_id: int, student: Student):
 
-#     if not data:
-#         raise HTTPException(
-#             status_code=400,
-#             detail="No fields provide for update"
-#         )
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "SELECT * FROM students WHERE id = %s",
+        (student_id,)
+    )
+
+    existing_student = cursor.fetchone()
+
+    if existing_student is None:
+        cursor.close()
+        connection.close()
+
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
+
+    if student.name is not None:
+        cursor.execute(
+            "UPDATE students SET name = %s WHERE id = %s",
+            (student.name, student_id)
+        )
+
+    if student.email is not None:
+        cursor.execute(
+            "UPDATE students SET email = %s WHERE id = %s",
+            (student.email, student_id)
+        )
+
+    if student.course is not None:
+        cursor.execute(
+            "UPDATE students SET course = %s WHERE id = %s",
+            (student.course, student_id)
+        )
+
+    connection.commit()
+
+    cursor.close()
+    connection.close()
+
+    return {
+        "message": "Student details updated successfully"
+    }
 
 @app.delete("/students/{student_id}")
 def delete_student(student_id:int):
@@ -134,7 +174,7 @@ def delete_student(student_id:int):
 
     else:
        return {
-            "message":"Row deleted successfully"
+            "message":"Student deleted successfully"
         }
 
 @app.get("/")
